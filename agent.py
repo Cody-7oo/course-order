@@ -74,8 +74,13 @@ def chat(store,text):
         reply='本次工具调用达到轮数上限。已有确认单仍需你检查并确认。'
     except (HTTPError,URLError,TimeoutError,ValueError,KeyError,TypeError) as e:
         # Provider errors can contain headers or credentials; do not expose raw responses.
-        reply='模型服务暂时不可用，请检查服务地址、模型名或余额；可继续使用左侧任务表单。'
-        trace.append({'tool':'model','error':type(e).__name__})
+        code=e.code if isinstance(e,HTTPError) else None
+        hints={400:'请求参数或模型名称不被接受',401:'密钥认证失败，请重新核对',402:'账户余额不足',
+               403:'服务拒绝访问',404:'模型或接口地址不存在',429:'请求过于频繁，请稍后再试',
+               500:'模型服务内部异常',503:'模型服务繁忙'}
+        detail=hints.get(code,'请检查网络和模型配置')
+        reply=f'模型服务暂时不可用（{code or type(e).__name__}）：{detail}；可继续使用左侧任务表单。'
+        trace.append({'tool':'model','error':type(e).__name__,'status':code})
     store.save_message('assistant',reply)
     return dict(reply=reply,proposals=proposals,trace=trace,mode='model')
 

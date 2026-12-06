@@ -265,6 +265,29 @@ $("#audit-button").onclick = async () => {
     toast(e.message);
   }
 };
+$("#model-config-button").onclick = () => $("#model-dialog").showModal();
+$("#close-model").onclick = () => {
+  $("#model-key").value = "";
+  $("#model-dialog").close();
+};
+$("#model-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const input = $("#model-key");
+  const submit = event.currentTarget.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  try {
+    await api("configure-deepseek", { key: input.value });
+    input.value = "";
+    $("#model-dialog").close();
+    await refresh();
+    toast("已配置。发送一条消息，检查 DeepSeek 是否可用。");
+  } catch (error) {
+    input.value = "";
+    toast(error.message);
+  } finally {
+    submit.disabled = false;
+  }
+};
 refresh()
   .then(() => {
     for (const m of state.history) message(m.content, m.role);

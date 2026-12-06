@@ -41,6 +41,15 @@ with tempfile.TemporaryDirectory() as tmp:
         try:post('/api/confirm',{'token':p['token']})
         except HTTPError as e:assert e.code==400
         else:raise AssertionError('Replay accepted')
+        try:post('/api/configure-deepseek',{'key':''})
+        except HTTPError as e:assert e.code==400
+        else:raise AssertionError('Empty key accepted')
+        post('/api/configure-deepseek',{'key':'fake-local-test-key'})
+        with urlopen(base+'/api/state') as r:
+            raw=r.read().decode(); configured=json.loads(raw)
+            assert configured['mode']=='model'
+            assert 'fake-local-test-key' not in raw
         print('PASS: HTTP health, static page, CSP, CSRF, cross-origin rejection, propose/confirm, persistence, export, replay rejection')
+        print('PASS: model configuration rejects empty key, configures memory state, never returns key')
     finally:
         proc.terminate();proc.wait(timeout=10)

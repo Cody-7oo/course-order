@@ -56,7 +56,15 @@ class Handler(BaseHTTPRequestHandler):
             body=json.loads(self.rfile.read(size))
             if not isinstance(body,dict):raise ValueError('请求必须为对象')
             path=urlparse(self.path).path
-            if path=='/api/propose':result=STORE.propose(body.get('action'),body.get('payload'))
+            if path=='/api/configure-deepseek':
+                key=body.get('key')
+                if not isinstance(key,str) or not key.strip() or len(key)>512 or any(ord(x)<32 for x in key):
+                    raise ValueError('密钥为空或含无效字符，请重新粘贴')
+                os.environ['LLM_API_KEY']=key.strip()
+                os.environ['LLM_BASE_URL']='https://api.deepseek.com'
+                os.environ['LLM_MODEL']='deepseek-flash'
+                result={'ok':True,'message':'已在本次服务内存中配置；尚未验证连接。'}
+            elif path=='/api/propose':result=STORE.propose(body.get('action'),body.get('payload'))
             elif path=='/api/confirm':result=STORE.confirm(body.get('token'))
             elif path=='/api/chat':result=chat(STORE,body.get('message'))
             else:return self.send(404,{'error':'接口不存在'})

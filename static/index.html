@@ -69,6 +69,9 @@
             <div>
               <h2>和课序聊聊</h2>
               <span id="mode">正在连接…</span>
+              <button type="button" id="model-config-button" class="secondary">
+                配置 DeepSeek
+              </button>
             </div>
           </div>
           <div class="chat-history" id="chat-history" aria-live="polite">
@@ -144,6 +147,38 @@
         </button>
       </div>
       <div id="audit-list"></div>
+    </dialog>
+    <dialog id="model-dialog">
+      <form id="model-form">
+        <div class="section-heading">
+          <h2>配置 DeepSeek</h2>
+          <button
+            type="button"
+            id="close-model"
+            class="icon-button"
+            aria-label="关闭模型配置"
+          >
+            ×
+          </button>
+        </div>
+        <p class="hint">
+          密钥仅发送到本机服务，保存在本次进程内存中，不写入文件。使用助手时，消息和查询结果会发送到
+          DeepSeek。
+        </p>
+        <label
+          >DeepSeek API Key<input
+            id="model-key"
+            type="password"
+            autocomplete="off"
+            maxlength="512"
+            required
+            placeholder="在这里粘贴密钥"
+        /></label>
+        <p class="hint">
+          保存只代表配置完成；随后发送“你好”验证服务。不要录入密码等敏感任务内容。
+        </p>
+        <button type="submit" class="primary">保存到本次会话</button>
+      </form>
     </dialog>
     <div role="status" id="toast" hidden></div>
   </body>

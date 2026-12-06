@@ -1,4 +1,5 @@
 import json
+from urllib.error import HTTPError
 import tempfile
 import unittest
 from pathlib import Path
@@ -83,5 +84,12 @@ class StoreTests(unittest.TestCase):
         mock.return_value.__enter__.return_value.read.return_value=b'{"choices":[{"message":{"role":"assistant","content":"ok"}}]}'
         model_call([{'role':'user','content':'hello'}])
         self.assertNotIn('thinking',json.loads(mock.call_args.args[0].data))
+    @patch.dict('os.environ',{'LLM_API_KEY':'fake-test-key','LLM_BASE_URL':'https://api.deepseek.com','LLM_MODEL':'deepseek-flash'},clear=True)
+    @patch('agent.model_call',side_effect=HTTPError('https://api.deepseek.com',401,'Unauthorized',{},None))
+    def test_auth_error_reports_safe_status(self,mock):
+        result=chat(self.store,'连接测试')
+        self.assertIn('401',result['reply'])
+        self.assertIn('密钥认证失败',result['reply'])
+        self.assertNotIn('fake-test-key',result['reply'])
 
 if __name__=='__main__':unittest.main()

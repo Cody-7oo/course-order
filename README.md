@@ -17,6 +17,8 @@ python app.py
 
 使用DeepSeek时，可运行 `python scripts/run_deepseek.py`，在本机终端粘贴密钥（不回显、不写入文件），然后打开 http://127.0.0.1:8768 。当前官方示例模型为 `deepseek-flash`；助手使用非思考模式执行工具循环。真实服务是否可用仍需输入密钥后实际验证。[DeepSeek官方文档](https://api-docs.deepseek.com/)
 
+也可在工作台点击“配置 DeepSeek”，通过密码输入框粘贴密钥。服务仅在本次进程内保存配置，不返回或记录密钥。HTTP 401、402、400/404、429分别提示认证、余额、参数/接口和限流问题；保存成功不能当作连接成功。
+
 设置 `LLM_API_KEY`、`LLM_BASE_URL`（兼容 chat completions 的 API 根路径，含 `/v1`）、`LLM_MODEL` 后重启。密钥只保存在环境变量，浏览器不接触密钥。没有密钥时界面明确显示“规则演示模式”，支持“查看作业”“新增作业：标题；截止：2026-12-10”“完成任务 1”，不将规则解析包装成大模型理解。
 
 ```powershell
