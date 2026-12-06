@@ -1,14 +1,19 @@
 # 课序数据库设计说明书
 
-版本：0.1.0；日期：2026-12-07；卓均浩 3124004227。
+版本 1.0　2026-12-07　卓均浩 3124004227
 
 ## 1 范围与环境
 
-使用Python标准库sqlite3，单用户本地SQLite文件。采用WAL日志模式，连接超时10秒。每次业务操作通过上下文管理器创建、提交或回滚并关闭连接。数据库文件与密钥均不提交GitHub。
+Python 标准库 `sqlite3`，单用户本地库文件 `data/tasks.sqlite3`（可用 `COURSE_DB` 改路径）。WAL 日志模式，连接超时 10 秒。每次业务操作通过上下文管理器创建连接、提交或回滚、最后关闭。数据库文件与密钥都不进仓库。
 
 ## 2 概念模型
 
-Task表示任务；Pending表示待确认的命令；Audit表示已成功执行的操作；Message表示会话中的普通用户或助手文本。Pending.payload是校验后的JSON快照，确认时不接收前端重传字段。审计task_id保留历史编号，不设置级联删除。
+四张表各管一件事：
+
+- **tasks**——任务本体。
+- **pending**——待确认的修改，`payload` 是校验后的 JSON 快照。
+- **audit**——已成功执行的操作，只追加。
+- **messages**——对话文本，给模型做上下文。
 
 ```mermaid
 erDiagram
@@ -46,31 +51,59 @@ erDiagram
  }
 ```
 
-Task与Audit为业务上的一对多逻辑关系，不声称数据库已启用外键约束。Pending可能指向待新增的任务，因此没有task外键。Message独立，不把模型的临时工具调用序列当作普通会话存储。
+Task 与 Audit 在业务上是一对多，数据库里没有启用外键约束——单用户工具，用不上级联，也不希望误删带走一片记录。Pending 可能指向一个还不存在的任务（新增场景），所以它不带 task 外键。Message 独立存放，模型的工具调用过程不塞进普通会话表。
 
-## 3 关系数据模型与字段
+## 3 关系模型与字段
 
-| 表 | 主键 | 字段及约束 | 主要用途 |
+| 表 | 主键 | 关键字段与约束 | 用途 |
 | --- | --- | --- | --- |
-| tasks | id INTEGER | title非空；course默认空；due可空；status限定todo/done；notes默认空；两个时间戳非空 | 当前任务事实 |
-| pending | token TEXT | action、payload、created_at、expires_at非空；used默认0 | 十分钟待确认操作 |
-| audit | id INTEGER | action、detail、created_at非空；task_id可空 | 修改事实追踪 |
-| messages | id INTEGER | role、content、created_at非空 | 最近对话上下文 |
+| tasks | id INTEGER | title 非空；course 默认空串；due 可空；status 限定 `todo`/`done`（CHECK）；notes 默认空串；created_at、updated_at 非空 | 当前任务 |
+| pending | token TEXT | action 限 add/complete/reschedule；payload、created_at、expires_at 非空；used 默认 0 | 十分钟确认单 |
+| audit | id INTEGER | action、detail、created_at 非空；task_id 可空 | 修改追踪 |
+| messages | id INTEGER | role、content、created_at 非空 | 最近对话 |
 
-due保存YYYY-MM-DD，允许直接字典序比较；时间戳保存带+08:00偏移的ISO格式。标题长度、日期有效性及正整数编号在业务层校验，不能描述为SQL中已有的CHECK。任务状态另由SQL CHECK防护。
+`due` 存 `YYYY-MM-DD`，可以直接按字典序比较和排序；时间戳存带 `+08:00` 的 ISO 字符串。标题长度、日期有效性、编号是否正整数在业务层校验，数据库只对 status 做 CHECK——把长度规则写进 SQL 反而会挡住以后调整。
 
-## 4 对象与关系映射
+## 4 对象与表映射
 
-本项目不使用ORM。Store采用参数化SQL访问，sqlite3.Row映射为Python字典：tasks.title对应界面task.title；pending.payload反序列化为确认单payload；audit.detail保留执行时字段JSON；messages.role/content映射为模型消息对象。说明这种映射可以解释数据流，但不把字典称为ORM实体类。
+项目不用 ORM，`Store` 用参数化 SQL，`sqlite3.Row` 直接转成字典：
 
-## 5 索引与读写
+| 界面/业务对象 | 表.字段 |
+| --- | --- |
+| 任务的 title / course / due / status / notes | tasks 同名字段 |
+| 确认单 payload（dict） | pending.payload（JSON 文本） |
+| 确认单有效期 | pending.expires_at |
+| 操作记录的 detail（字段快照） | audit.detail（JSON 文本） |
+| 模型消息 role/content | messages.role / messages.content |
 
-tasks(status,due)复合索引用于状态/日期查询。列表默认按状态、是否有日期、日期和编号排序；状态筛选参数使用绑定变量。确认操作先BEGIN IMMEDIATE获取写锁，验证token未使用且未超时，再新增或修改任务、标记used并写audit。任何一步失败全部回滚。重复确认不得再次写入任务。
+这种映射是“字典 ↔ 行”的直接对应，没有实体类和映射文件，写清楚是为了让读代码的人不用猜。
 
-## 6 一致性和恢复
+## 5 索引与读写流程
 
-初始化执行CREATE TABLE IF NOT EXISTS，不清空已有数据。旧确认单在生成新确认单时清理过期项，已使用记录未立即删除。当前无自动备份；可停止服务后复制完整数据库文件备份。运行中备份应使用SQLite backup API，不能只复制主文件而忽略WAL。数据恢复和数据库迁移是后续事项，不宣称已实现。
+`idx_tasks_status_due(status, due)` 服务两个高频查询：待完成列表、逾期统计。列表排序为 `status DESC, due IS NULL, due, id`，把没定日期的排在有日期的后面。
+
+确认流程：
+
+```text
+BEGIN IMMEDIATE
+  SELECT * FROM pending WHERE token = ?
+  拒绝 used = 1
+  拒绝 expires_at < now
+  按 action 插入或更新 tasks
+  UPDATE pending SET used = 1
+  INSERT INTO audit(...)
+COMMIT
+```
+
+任一步失败整体回滚，重复确认不会写第二条任务。生成新确认单时顺手清掉已过期的 pending，保持表小。
+
+## 6 一致性与恢复
+
+建表用 `CREATE TABLE IF NOT EXISTS`，启动不清库。当前没有自动备份：停服务后复制整个库文件即可；运行中要备份应该用 SQLite backup API，只拷主文件会漏 WAL。数据迁移与恢复是后续事项，代码里没有。
 
 ## 7 安全与隐私
 
-所有用户输入使用SQL参数绑定。数据库保存在本机账号可访问目录，没有数据库加密。若配置外部模型，近期消息及所调用工具结果可能发送到该模型服务，因此不应录入密码、身份证等敏感信息。清单导出包含任务文本，由用户自己保存。本版本没有任务删除接口；日志清理、保留期限和多用户隔离需下一版本设计。
+- 所有输入走参数绑定，字符串里的 SQL 只当数据（有对应测试）。
+- 数据库文件在本机账号可读目录，没有加密。
+- 接了外部模型时，最近消息和工具结果会发给模型服务，所以不要录密码、身份证这类内容；界面上没有就此弹提示，属于使用约定。
+- 本版没有删除任务的接口；日志保留期限与多用户隔离留给下一版。
