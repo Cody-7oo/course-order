@@ -7,10 +7,12 @@
       "passed": true
     },
     {
+      "case": "新增确认单（由工具挑参数）、确认前不写入、确认后新增",
       "passed": true,
       "task_id": 2
     },
     {
+      "case": "完成确认单（由工具挑参数）、确认后状态完成",
       "passed": true,
       "task_id": 2
     }
