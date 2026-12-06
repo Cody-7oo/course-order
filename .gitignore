@@ -9,3 +9,11 @@ htmlcov/
 *.log
 test-results.tmp
 output/review/
+
+output/vlog/raw/
+output/vlog/seg/
+output/vlog/frames/
+output/vlog/joined.mp4
+output/vlog/*.wav
+prototype/shots/
+

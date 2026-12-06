@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课序 · 交互原型 v1.2</title>
+<style>
+:root{
+  --ink:#24372f; --green:#315b46; --lime:#d7eb9a; --paper:#f4f3ec;
+  --white:#fffefa; --line:#dcdfd3; --muted:#788277; --red:#a34731;
+  --serif:"STSong","SimSun","Songti SC",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#20241f;color:var(--ink);font:14px/1.7 "Microsoft YaHei","PingFang SC",sans-serif}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+/* ---------- prototype chrome ---------- */
+.chrome{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:18px;
+  padding:10px 20px;background:#151814;color:#c8d3c1;border-bottom:1px solid #2c332a}
+.chrome b{font-family:var(--serif);font-size:15px;letter-spacing:2px;color:#e8efdc}
+.chrome .sep{width:1px;height:20px;background:#333b30}
+.screens{display:flex;gap:6px;flex-wrap:wrap}
+.screens button{padding:5px 11px;border:1px solid #3a4437;border-radius:999px;font-size:12px;color:#a9b6a1}
+.screens button.on{background:var(--lime);color:#24371f;border-color:var(--lime)}
+.chrome .hint{margin-left:auto;font-size:12px;color:#7f8b79}
+/* ---------- device frame ---------- */
+.stage{padding:28px 20px 60px;display:flex;justify-content:center}
+.screen{display:none;position:relative;width:1360px;min-height:840px;background:var(--paper);
+  box-shadow:0 30px 70px rgba(0,0,0,.45);border-radius:6px;overflow:hidden}
+.screen.on{display:block;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* ---------- app shell ---------- */
+.rail{position:absolute;inset:0 auto 0 0;width:236px;background:var(--green);color:#edf3df;
+  padding:42px 28px;display:flex;flex-direction:column}
+.brand{font-family:var(--serif);font-size:40px;letter-spacing:10px;line-height:1.25}
+.brand small{display:block;margin-top:10px;font:11px/1.4 Georgia,serif;letter-spacing:4px;color:#a9c0a3}
+.rail nav{margin-top:54px;display:grid;gap:2px}
+.rail nav a{display:flex;gap:12px;padding:12px 0;font-size:13px;color:#cfe0c4;border-left:2px solid transparent;padding-left:14px}
+.rail nav a.on{border-left-color:var(--lime);color:#fff;background:linear-gradient(90deg,rgba(215,235,154,.14),transparent)}
+.rail nav a i{font:11px/1.6 Georgia,serif;color:#8fae85;font-style:normal}
+.rail .foot{margin-top:auto;font-size:12px;color:#a9c0a3}
+.rail .foot span{display:block;color:#7f9d78;font-size:11px;letter-spacing:1px}
+.main{margin-left:236px;padding:46px 52px 40px;min-height:840px}
+.eyebrow{font:11px/1.6 Georgia,serif;letter-spacing:3px;color:var(--muted)}
+h1{font-family:var(--serif);font-weight:400;font-size:40px;letter-spacing:2px;margin:8px 0 6px}
+.lede{color:var(--muted);font-size:13px}
+.date{position:absolute;top:52px;right:52px;font:12px/1.6 Georgia,serif;letter-spacing:2px;color:var(--muted)}
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);margin:34px 0 30px}
+.stats div{padding:18px 4px 16px 20px;border-right:1px solid var(--line)}
+.stats div:first-child{padding-left:0}
+.stats div:last-child{border-right:0}
+.stats p{margin:0 0 2px;font-size:12px;color:var(--muted)}
+.stats b{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.1}
+.stats em{font-style:normal;font-size:11px;color:var(--muted);margin-left:6px}
+/* ---------- task list ---------- */
+.cols{display:grid;grid-template-columns:1fr 372px;gap:34px}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.sec-head h2{font-family:var(--serif);font-weight:400;font-size:21px;letter-spacing:1px;margin:0}
+.tabs{display:flex;gap:16px;font-size:12px;color:var(--muted)}
+.tabs button{padding-bottom:3px;border-bottom:1px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--green)}
+.search{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px;color:var(--muted);font-size:12px}
+.tasks{list-style:none;margin:14px 0 0;padding:0}
+.tasks li{display:flex;align-items:center;gap:14px;padding:16px 2px;border-bottom:1px solid var(--line);cursor:pointer;transition:.18s}
+.tasks li:hover{background:var(--white);padding-left:10px}
+.dot{width:16px;height:16px;border:1px solid #b9c2b1;border-radius:50%;flex:none}
+.dot.done{background:var(--green);border-color:var(--green);position:relative}
+.dot.done:after{content:"✓";position:absolute;inset:0;color:#fff;font-size:10px;line-height:14px;text-align:center}
+.tasks h3{font-size:14px;font-weight:400;margin:0;flex:1}
+.tasks h3 s{color:var(--muted)}
+.tags{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--muted)}
+.tags span{border:1px solid var(--line);border-radius:2px;padding:1px 6px}
+.tags .due.soon{color:var(--red);border-color:#e3c4bb;background:#fbf0ec}
+.tags .overdue{color:#fff;background:var(--red);border-color:var(--red)}
+.id{font:11px/1.6 Georgia,serif;color:#b3bcae}
+/* ---------- assistant ---------- */
+.panel{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:20px;display:flex;flex-direction:column;min-height:470px}
+.panel header{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.avatar{width:34px;height:34px;background:var(--lime);border-radius:4px;display:grid;place-items:center;font-family:var(--serif);font-size:18px}
+.panel header b{font-size:13px;font-weight:400;display:block}
+.panel header small{font-size:11px;color:var(--muted)}
+.chip{margin-left:auto;border:1px solid var(--line);border-radius:2px;padding:3px 9px;font-size:11px;color:var(--muted)}
+.thread{flex:1;display:flex;flex-direction:column;gap:12px;padding:16px 0;font-size:13px}
+.bubble{max-width:92%;padding:10px 13px;border-radius:3px;line-height:1.65}
+.bubble.user{align-self:flex-end;background:#eef1e6;color:#3f4c3d}
+.bubble.bot{background:#faf9f3;border:1px solid var(--line)}
+.bubble table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}
+.bubble th,.bubble td{border:1px solid var(--line);padding:4px 7px;text-align:left}
+.bubble th{background:#f1f3ea;font-weight:400;color:var(--muted)}
+.composer{border:1px solid var(--line);border-radius:3px;padding:10px 12px;color:#a6ada1;font-size:12px;display:flex;align-items:flex-end;gap:10px}
+.composer span{flex:1}
+.send{background:var(--green);color:#fff;border-radius:2px;padding:7px 16px;font-size:12px}
+.tiny{font-size:11px;color:#a2aa9d;margin-top:8px}
+/* ---------- buttons ---------- */
+.btn{background:var(--green);color:#fff;padding:10px 18px;border-radius:2px;font-size:13px;letter-spacing:.5px}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.lime{background:var(--lime);color:#24371f}
+.btn.red{background:var(--red)}
+.row{display:flex;gap:10px}
+/* ---------- modal ---------- */
+.scrim{position:absolute;inset:0;background:rgba(30,38,30,.42);backdrop-filter:blur(1.5px);display:grid;place-items:center;z-index:20}
+.modal{width:520px;background:var(--white);border-radius:4px;padding:26px 28px;box-shadow:0 24px 50px rgba(0,0,0,.28)}
+.modal h3{font-family:var(--serif);font-weight:400;font-size:22px;margin:0 0 4px}
+.modal p.sub{margin:0 0 18px;font-size:12px;color:var(--muted)}
+.fields{display:grid;gap:12px}
+.field label{display:block;font-size:11px;color:var(--muted);letter-spacing:1px;margin-bottom:4px}
+.field div{border:1px solid var(--line);border-radius:2px;padding:9px 11px;font-size:13px;background:#fdfcf8}
+.field div.ph{color:#b2b8ac}
+.confirm-card{border:1px solid var(--line);border-left:3px solid var(--green);background:#faf9f2;padding:14px 16px;margin:16px 0}
+.confirm-card dl{margin:0;display:grid;grid-template-columns:84px 1fr;gap:6px 12px;font-size:13px}
+.confirm-card dt{color:var(--muted);font-size:12px}
+.confirm-card dd{margin:0}
+.note{font-size:12px;color:var(--muted);background:#f3f4ec;padding:10px 12px;border-radius:2px}
+/* ---------- detail ---------- */
+.crumb{font-size:12px;color:var(--muted);margin-bottom:18px}
+.detail-grid{display:grid;grid-template-columns:1fr 320px;gap:34px;margin-top:22px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:4px;padding:22px}
+.card h4{font-family:var(--serif);font-weight:400;font-size:16px;margin:0 0 12px}
+.meta{display:grid;grid-template-columns:96px 1fr;gap:10px 14px;font-size:13px;margin:0}
+.meta dt{color:var(--muted);font-size:12px}
+.meta dd{margin:0}
+.timeline{list-style:none;margin:0;padding:0;font-size:12px;color:#4a5745}
+.timeline li{padding:10px 0 10px 14px;border-left:1px solid var(--line);position:relative}
+.timeline li:before{content:"";position:absolute;left:-3px;top:16px;width:5px;height:5px;background:var(--green);border-radius:50%}
+.timeline time{display:block;color:var(--muted);font-family:Georgia,serif;font-size:11px}
+/* ---------- tables ---------- */
+table.grid{width:100%;border-collapse:collapse;font-size:13px;margin-top:18px}
+table.grid th{font-weight:400;font-size:11px;letter-spacing:1px;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--ink)}
+table.grid td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.grid tr:hover td{background:var(--white)}
+.mono{font-family:Consolas,"Courier New",monospace;font-size:12px;color:#4d5a49}
+.pill{font-size:11px;border-radius:999px;padding:2px 9px;background:#eef1e4;color:#4c5a45;white-space:nowrap}
+.pill.add{background:#e7f0d2;color:#3f5a2c}
+.pill.done{background:#e3ece2;color:#2f5540}
+.pill.re{background:#f6ece2;color:#8a5a30}
+/* ---------- annotation layer ---------- */
+.anno{position:absolute;border:1px dashed rgba(163,71,49,.75);background:rgba(163,71,49,.05);border-radius:3px;pointer-events:none;z-index:30}
+.anno span{position:absolute;top:-11px;left:8px;background:var(--red);color:#fff;font-size:11px;padding:1px 7px;border-radius:2px;white-space:nowrap}
+.screen.hide-anno .anno{display:none}
+.anno-tip{margin-top:26px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+/* ---------- export screen ---------- */
+.split{display:grid;grid-template-columns:1fr 420px;gap:30px;margin-top:24px}
+pre.md{background:#20241f;color:#dbe6d3;font:12px/1.8 Consolas,monospace;padding:18px;border-radius:4px;overflow:auto;margin:0;height:520px}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--muted);margin-top:14px}
+.legend i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px}
+</style>
+</head>
+<body>
+<div class="chrome">
+  <b>课序 · 交互原型</b>
+  <span class="sep"></span>
+  <div class="screens">
+    <button data-go="s1" class="on">01 工作台</button>
+    <button data-go="s3">02 新增作业</button>
+    <button data-go="s2b">03 助手确认单</button>
+    <button data-go="s4">04 作业详情</button>
+    <button data-go="s5">05 后台·操作记录</button>
+    <button data-go="s6">06 后台·概览与导出</button>
+    <button data-go="s7">07 设置</button>
+  </div>
+  <span class="sep"></span>
+  <button class="chip" id="annoBtn">隐藏标注</button>
+  <span class="hint">v1.2 · 2026-11-20 · 卓均浩 · 3124004227</span>
+</div>
+
+<div class="stage">
+
+<!-- ================= 01 工作台 ================= -->
+<section class="screen on" id="s1">
+  <aside class="rail">
+    <div class="brand">课序<small>COURSE / ORDER</small></div>
+    <nav>
+      <a href="#" class="on"><i>01</i> 任务工作台</a>
+      <a href="#" data-go="s5"><i>02</i> 操作记录</a>
+      <a href="#" data-go="s6"><i>03</i> 导出清单 ↗</a>
+    </nav>
+    <div class="foot">本机私有工作区<span>卓均浩 · 软件工程实践</span></div>
+  </aside>
+  <div class="main">
+    <p class="eyebrow">LESS NOISE. MORE FOCUS.</p>
+    <h1>把事情，一件件做好。</h1>
+    <p class="lede">收好零散的作业，留出专心学习的时间。</p>
+    <span class="date">2026 / 11 / 20</span>
+
+    <div class="stats">
+      <div><p>待完成</p><b>7<em>项</em></b></div>
+      <div><p>今天截止</p><b>1<em>项</em></b></div>
+      <div><p>已逾期</p><b>1<em>项</em></b></div>
+      <div><p>已完成</p><b>12<em>项</em></b></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="sec-head">
+          <div>
+            <p class="eyebrow">YOUR TASKS</p>
+            <h2>近期安排</h2>
+          </div>
+          <div class="row"><button class="btn" data-go="s3">＋ 新增作业</button></div>
+        </div>
+        <div class="sec-head" style="margin-bottom:6px">
+          <div class="tabs"><button class="on">待完成</button><button>全部</button><button>已完成</button></div>
+          <div class="search">⌕ 搜索标题或课程</div>
+        </div>
+        <ul class="tasks">
+          <li data-go="s4">
+            <span class="dot"></span>
+            <h3>软件工程 alpha 冲刺总结博客</h3>
+            <div class="tags"><span>软件工程</span><span class="due soon">2026-11-22</span></div>
+            <span class="id">#13</span>
+          </li>
+          <li data-go="s4">
+            <span class="dot"></span>
+            <h3>数据库实验四：事务与并发控制</h3>
+            <div class="tags"><span>数据库</span><span class="due overdue">2026-11-18</span></div>
+            <span class="id">#12</span>
+          </li>
+          <li data-go="s4">
+            <span class="dot"></span>
+            <h3>计算机网络第三章习题</h3>
+            <div class="tags"><span>计算机网络</span><span class="due">2026-11-24</span></div>
+            <span class="id">#11</span>
+          </li>
+          <li data-go="s4">
+            <span class="dot"></span>
+            <h3>课序原型交互补充：确认单弹层</h3>
+            <div class="tags"><span>软件工程</span><span class="due">2026-11-23</span></div>
+            <span class="id">#10</span>
+          </li>
+          <li data-go="s4">
+            <span class="dot"></span>
+            <h3>操作系统进程调度报告</h3>
+            <div class="tags"><span>操作系统</span><span class="due">2026-11-27</span></div>
+            <span class="id">#9</span>
+          </li>
+        </ul>
+        <div class="legend"><span><i style="background:#a34731"></i>已逾期</span><span><i style="background:#d7b26a"></i>三天内截止</span><span><i style="background:#315b46"></i>已完成</span></div>
+      </div>
+
+      <div class="panel">
+        <header>
+          <div class="avatar">序</div>
+          <div><b>和课序聊聊</b><small>规则演示模式 · 未接入大模型</small></div>
+          <button class="chip" data-go="s7">配置 DeepSeek</button>
+        </header>
+        <div class="thread">
+          <div class="bubble bot">可以让我查看待办，或帮你整理一项新作业。涉及修改时，我会先给你确认单。</div>
+          <div class="bubble user">查看这周还没做的作业</div>
+          <div class="bubble bot">这周未完成 3 项：
+            <table><tr><th>编号</th><th>作业</th><th>截止</th></tr>
+            <tr><td>#13</td><td>alpha 冲刺总结</td><td>11-22</td></tr>
+            <tr><td>#11</td><td>计算机网络习题</td><td>11-24</td></tr>
+            <tr><td>#10</td><td>原型交互补充</td><td>11-23</td></tr></table>
+            本次只读，没有改动任何任务。</div>
+        </div>
+        <div class="composer"><span>例如：新增作业：数据库实验；截止：2026-11-26</span><button class="send" data-go="s2b">发送 ↗</button></div>
+        <p class="tiny">核对后确认，修改才会保存</p>
+      </div>
+    </div>
+    <div class="anno-tip">原型说明：左侧为前台工作台，右侧抽屉是助手入口。数据、对话均为演示数据，用于走查交互。</div>
+  </div>
+  <div class="anno" style="left:60px;top:120px;width:230px;height:110px"><span>① 品牌区：中文名 + 英文副标</span></div>
+  <div class="anno" style="left:300px;top:265px;width:1060px;height:90px"><span>② 四格统计：今天截止与已逾期分开算</span></div>
+  <div class="anno" style="left:990px;top:428px;width:345px;height:400px"><span>③ 助手抽屉常驻，不打断列表</span></div>
+</section>
+
+<!-- ================= 02 新增作业（表单弹层） ================= -->
+<section class="screen" id="s3">
+  <aside class="rail">
+    <div class="brand">课序<small>COURSE / ORDER</small></div>
+    <nav>
+      <a href="#" class="on"><i>01</i> 任务工作台</a>
+      <a href="#" data-go="s5"><i>02</i> 操作记录</a>
+      <a href="#" data-go="s6"><i>03</i> 导出清单 ↗</a>
+    </nav>
+    <div class="foot">本机私有工作区<span>卓均浩 · 软件工程实践</span></div>
+  </aside>
+  <div class="main">
+    <p class="eyebrow">LESS NOISE. MORE FOCUS.</p>
+    <h1>把事情，一件件做好。</h1>
+    <p class="lede">收好零散的作业，留出专心学习的时间。</p>
+    <div class="scrim">
+      <div class="modal">
+        <h3>新增作业</h3>
+        <p class="sub">填完点“生成确认单”，确认后才会写入清单</p>
+        <div class="fields">
+          <div class="field"><label>标题</label><div>数据库实验四：事务与并发控制</div></div>
+          <div class="field"><label>课程</label><div>数据库</div></div>
+          <div class="field"><label>截止日期</label><div>2026-11-26</div></div>
+          <div class="field"><label>备注（可选）</label><div class="ph">实验报告交到课程平台，两个 sql 文件一起交</div></div>
+        </div>
+        <div class="note" style="margin-top:16px">日期必须是有效的 YYYY-MM-DD，2026-02-30 这类日期会被拒绝。</div>
+        <div class="row" style="justify-content:flex-end;margin-top:20px">
+          <button class="btn ghost" data-go="s1">取消</button>
+          <button class="btn" data-go="s2">生成确认单 →</button>
+        </div>
+      </div>
+    </div>
+    <div class="anno-tip">规则：标题 1–200 字，课程 100 字内，备注 3000 字内；前端只做提示，最终校验在后端。</div>
+  </div>
+  <div class="anno" style="left:420px;top:250px;width:560px;height:420px"><span>④ 表单只生成确认单，不直接落库</span></div>
+</section>
+
+<!-- ================= 03 确认单 ================= -->
+<section class="screen" id="s2">
+  <aside class="rail">
+    <div class="brand">课序<small>COURSE / ORDER</small></div>
+    <nav>
+      <a href="#" class="on"><i>01</i> 任务工作台</a>
+      <a href="#" data-go="s5"><i>02</i> 操作记录</a>
+      <a href="#" data-go="s6"><i>03</i> 导出清单 ↗</a>
+    </nav>
+    <div class="foot">本机私有工作区<span>卓均浩 · 软件工程实践</span></div>
+  </aside>
+  <div class="main">
+    <p class="eyebrow">LESS NOISE. MORE FOCUS.</p>
+    <h1>先核对，再落库。</h1>
+    <p class="lede">确认单十分钟内有效，只能用一次。</p>
+    <div class="scrim">
+      <div class="modal">
+        <h3>核对这项改动</h3>
+        <p class="sub">确认后立即写入清单，并留下一条操作记录</p>
+        <div class="confirm-card">
+          <dl>
+            <dt>操作</dt><dd>新增任务</dd>
+            <dt>标题</dt><dd>数据库实验四：事务与并发控制</dd>
+            <dt>课程</dt><dd>数据库</dd>
+            <dt>截止日期</dt><dd>2026-11-26</dd>
+            <dt>备注</dt><dd>实验报告交到课程平台，两个 sql 文件一起交</dd>
+          </dl>
+        </div>
+        <p class="tiny" style="margin:0 0 14px">确认单 <span class="mono">3cPM5UWifsqvNjkl2SPzFB5Xns8F0rnp</span> · 有效期至 2026-11-20 21:37（北京时间）</p>
+        <div class="row" style="justify-content:flex-end">
+          <button class="btn ghost" data-go="s1">不保存</button>
+          <button class="btn" data-go="s1">确认保存</button>
+        </div>
+      </div>
+    </div>
+    <div class="anno-tip">交互说明：取消 → 清单保持原样；确认 → 任务与审计日志在同一事务中写入；重复确认会被拒绝。</div>
+  </div>
+  <div class="anno" style="left:420px;top:300px;width:560px;height:300px"><span>⑤ 关键界面：字段人眼核对 + 一次性令牌</span></div>
+</section>
+
+<!-- ================= 03b 助手对话中的确认单 ================= -->
+<section class="screen" id="s2b">
+  <aside class="rail">
+    <div class="brand">课序<small>COURSE / ORDER</small></div>
+    <nav>
+      <a href="#" class="on"><i>01</i> 任务工作台</a>
+      <a href="#" data-go="s5"><i>02</i> 操作记录</a>
+      <a href="#" data-go="s6"><i>03</i> 导出清单 ↗</a>
+    </nav>
+    <div class="foot">本机私有工作区<span>卓均浩 · 软件工程实践</span></div>
+  </aside>
+  <div class="main">
+    <p class="eyebrow">LESS NOISE. MORE FOCUS.</p>
+    <h1>它说，你看，你定。</h1>
+    <p class="lede">助手只能提出修改，落库的按钮在人手里。</p>
+    <div class="cols" style="margin-top:28px">
+      <div class="panel" style="min-height:620px">
+        <header>
+          <div class="avatar">序</div>
+          <div><b>和课序聊聊</b><small>DeepSeek · 工具调用</small></div>
+          <button class="chip">清除对话</button>
+        </header>
+        <div class="thread">
+          <div class="bubble bot">可以让我查看待办，或帮你整理一项新作业。涉及修改时，我会先给你确认单。</div>
+          <div class="bubble user">计算机网络第三章习题改到 11 月 26 号交</div>
+          <div class="bubble bot">识别到一次改期，请核对下面的确认单，确认后才会更新。
+            <table><tr><th>编号</th><th>#11</th></tr><tr><td>作业</td><td>计算机网络第三章习题</td></tr><tr><td>原截止</td><td>2026-11-24</td></tr><tr><td>新截止</td><td>2026-11-26</td></tr></table>
+          </div>
+          <div class="bubble user">先把标题里的“第三章”去掉</div>
+          <div class="bubble bot">当前工具只支持新增、完成和改期三种改动，改标题不在白名单里。你可以点“新增作业”重新录一次，或者先保留这条。</div>
+        </div>
+        <div class="composer"><span>说一句话，例如：完成任务 #11</span><button class="send">发送 ↗</button></div>
+        <p class="tiny">模型只挑选工具，参数仍由后端逐字段校验</p>
+      </div>
+      <div>
+        <div class="card">
+          <h4>待核对确认单</h4>
+          <div class="confirm-card" style="margin-top:0">
+            <dl>
+              <dt>操作</dt><dd>调整截止日期</dd>
+              <dt>任务</dt><dd>#11 计算机网络第三章习题</dd>
+              <dt>新截止</dt><dd>2026-11-26</dd>
+            </dl>
+          </div>
+          <div class="row"><button class="btn ghost" data-go="s1">取消</button><button class="btn" data-go="s1">确认</button></div>
+          <p class="tiny">令牌一次性，十分钟过期；取消不产生任何写入</p>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h4>为什么不做“随便改”</h4>
+          <p class="lede" style="margin:0">自然语言容易听岔日期。工具白名单越窄，出错的面越小；需要更多能力时，先加工具，再加权限。</p>
+        </div>
+      </div>
+    </div>
+    <div class="anno-tip">这是加分层：真实模型走 tool call，模型说错话也不会直接改数据库。</div>
+  </div>
+  <div class="anno" style="left:290px;top:210px;width:740px;height:420px"><span>⑥ 模型→工具的边界，用对话展示</span></div>
+</section>
+
+<!-- ================= 04 作业详情 ================= -->
+<section class="screen" id="s4">
+  <aside class="rail">
+    <div class="brand">课序<small>COURSE / ORDER</small></div>
+    <nav>
+      <a href="#" class="on"><i>01</i> 任务工作台</a>
+      <a href="#" data-go="s5"><i>02</i> 操作记录</a>
+      <a href="#" data-go="s6"><i>03</i> 导出清单 ↗</a>
+    </nav>
+    <div class="foot">本机私有工作区<span>卓均浩 · 软件工程实践</span></div>
+  </aside>
+  <div class="main">
+    <p class="crumb">← <a href="#" data-go="s1">任务工作台</a> / 作业详情</p>
+    <p class="eyebrow">TASK #13</p>
+    <h1 style="font-size:34px">软件工程 alpha 冲刺总结博客</h1>
+    <p class="lede">软件工程 · 截止 2026-11-22 · 待完成</p>
+    <div class="detail-grid">
+      <div class="card">
+        <h4>备注</h4>
+        <p class="lede" style="margin-top:0">冲刺总结要贴冲刺计划链接，写清每个成员做了什么、工作量比例。vlog 剪到 3 分钟以内，超过要扣分。</p>
+        <div class="row" style="margin-top:18px">
+          <button class="btn lime">标记完成</button>
+          <button class="btn ghost">改截止日期</button>
+          <button class="btn ghost">删除？</button>
+        </div>
+        <p class="tiny">删除不提供物理删除，只在确认后写入一条操作记录</p>
+      </div>
+      <div class="card">
+        <h4>这次作业的变动</h4>
+        <ul class="timeline">
+          <li><time>2026-11-20 21:12</time>新增任务，截止 11-22</li>
+          <li><time>2026-11-20 21:19</time>改期：11-21 → 11-22</li>
+          <li><time>2026-11-20 22:40</time>助手查询 3 次（只读）</li>
+        </ul>
+      </div>
+    </div>
+    <div class="anno-tip">详情页只做两件事：看备注、发起一次需要确认的改动。</div>
+  </div>
+  <div class="anno" style="left:288px;top:250px;width:700px;height:300px"><span>⑦ 所有改动都从这里发起，统一走确认单</span></div>
+</section>
+
+<!-- ================= 05 后台·操作记录 ================= -->
+<section class="screen" id="s5">
+  <aside class="rail">
+    <div class="brand">课序<small>COURSE / ORDER</small></div>
+    <nav>
+      <a href="#" data-go="s1"><i>01</i> 任务工作台</a>
+      <a href="#" class="on"><i>02</i> 操作记录</a>
+      <a href="#" data-go="s6"><i>03</i> 导出清单 ↗</a>
+    </nav>
+    <div class="foot">本机私有工作区<span>卓均浩 · 软件工程实践</span></div>
+  </aside>
+  <div class="main">
+    <p class="eyebrow">BACK OFFICE · AUDIT</p>
+    <h1>操作记录</h1>
+    <p class="lede">每次成功写入都留一条，最多显示最近 100 条。</p>
+    <div class="sec-head" style="margin-top:26px">
+      <div class="tabs"><button class="on">全部</button><button>新增</button><button>完成</button><button>改期</button></div>
+      <div class="search">⌕ 按标题或编号筛选</div>
+    </div>
+    <table class="grid">
+      <thead><tr><th>时间</th><th>动作</th><th>任务</th><th>详情</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">2026-11-20 21:19</td><td><span class="pill re">改期</span></td><td>#13 alpha 冲刺总结</td><td class="mono">due: 2026-11-21 → 2026-11-22</td></tr>
+        <tr><td class="mono">2026-11-20 21:12</td><td><span class="pill add">新增</span></td><td>#13 alpha 冲刺总结</td><td class="mono">course=软件工程, due=2026-11-22</td></tr>
+        <tr><td class="mono">2026-11-19 23:04</td><td><span class="pill done">完成</span></td><td>#8 数据库实验三</td><td class="mono">status: todo → done</td></tr>
+        <tr><td class="mono">2026-11-19 22:47</td><td><span class="pill re">改期</span></td><td>#12 数据库实验四</td><td class="mono">due: 2026-11-25 → 2026-11-18</td></tr>
+        <tr><td class="mono">2026-11-18 20:31</td><td><span class="pill add">新增</span></td><td>#12 数据库实验四</td><td class="mono">course=数据库, due=2026-11-25</td></tr>
+        <tr><td class="mono">2026-11-17 19:52</td><td><span class="pill done">完成</span></td><td>#6 软件工程需求文档</td><td class="mono">status: todo → done</td></tr>
+      </tbody>
+    </table>
+    <div class="anno-tip">记录只追加，不提供编辑入口；导出时同一份数据转成 Markdown 表格。</div>
+  </div>
+  <div class="anno" style="left:288px;top:330px;width:1020px;height:250px"><span>⑧ 审计表：谁在什么时候改了什么</span></div>
+</section>
+
+<!-- ================= 06 概览与导出 ================= -->
+<section class="screen" id="s6">
+  <aside class="rail">
+    <div class="brand">课序<small>COURSE / ORDER</small></div>
+    <nav>
+      <a href="#" data-go="s1"><i>01</i> 任务工作台</a>
+      <a href="#" data-go="s5"><i>02</i> 操作记录</a>
+      <a href="#" class="on"><i>03</i> 导出清单 ↗</a>
+    </nav>
+    <div class="foot">本机私有工作区<span>卓均浩 · 软件工程实践</span></div>
+  </aside>
+  <div class="main">
+    <p class="eyebrow">BACK OFFICE · OVERVIEW</p>
+    <h1>概览与导出</h1>
+    <p class="lede">给辅导答疑和复盘用的两页：一页看结构，一页贴走。</p>
+    <div class="split">
+      <div>
+        <div class="card">
+          <h4>课程分布</h4>
+          <table class="grid" style="margin-top:6px">
+            <thead><tr><th>课程</th><th>待完成</th><th>已完成</th><th>最近截止</th></tr></thead>
+            <tbody>
+              <tr><td>软件工程</td><td>3</td><td>5</td><td class="mono">11-22</td></tr>
+              <tr><td>数据库</td><td>2</td><td>3</td><td class="mono">11-18</td></tr>
+              <tr><td>计算机网络</td><td>1</td><td>2</td><td class="mono">11-24</td></tr>
+              <tr><td>操作系统</td><td>1</td><td>2</td><td class="mono">11-27</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h4>两周节律</h4>
+          <p class="lede" style="margin:0">11-16 至 11-30：新增 7 项，完成 9 项，改期 4 次。改期集中在周四，期中周之后才稳定下来。</p>
+        </div>
+      </div>
+      <div>
+        <div class="sec-head" style="margin-bottom:10px"><h2 style="font-size:16px">Markdown 预览</h2><button class="btn ghost" style="padding:6px 12px">复制</button></div>
+        <pre class="md"># 课序任务清单
+
+| 编号 | 标题 | 课程 | 截止 | 状态 |
+| --- | --- | --- | --- | --- |
+| 13 | alpha 冲刺总结博客 | 软件工程 | 2026-11-22 | todo |
+| 12 | 数据库实验四 | 数据库 | 2026-11-18 | todo |
+| 11 | 计算机网络第三章习题 | 计算机网络 | 2026-11-24 | todo |
+| 8 | 数据库实验三 | 数据库 | 2026-11-19 | done |</pre>
+        <p class="tiny">导出会转义竖线和换行，避免把表格撑坏</p>
+      </div>
+    </div>
+    <div class="anno-tip">后台只有两页，够用就好；不加用户管理，因为没有多用户。</div>
+  </div>
+  <div class="anno" style="left:288px;top:236px;width:1000px;height:520px"><span>⑨ 后台原型：结构 + 导出，不堆图表</span></div>
+</section>
+
+<!-- ================= 07 设置 ================= -->
+<section class="screen" id="s7">
+  <aside class="rail">
+    <div class="brand">课序<small>COURSE / ORDER</small></div>
+    <nav>
+      <a href="#" data-go="s1"><i>01</i> 任务工作台</a>
+      <a href="#" data-go="s5"><i>02</i> 操作记录</a>
+      <a href="#" data-go="s6"><i>03</i> 导出清单 ↗</a>
+    </nav>
+    <div class="foot">本机私有工作区<span>卓均浩 · 软件工程实践</span></div>
+  </aside>
+  <div class="main">
+    <p class="eyebrow">SETTINGS</p>
+    <h1>模型与运行</h1>
+    <p class="lede">密钥只存在当前进程内存，关闭即失效，不写文件。</p>
+    <div class="split" style="grid-template-columns:1fr 1fr">
+      <div class="card">
+        <h4>DeepSeek 配置</h4>
+        <div class="field"><label>接口地址</label><div class="mono">https://api.deepseek.com/v1</div></div>
+        <div class="field" style="margin-top:12px"><label>模型</label><div class="mono">deepseek-chat</div></div>
+        <div class="field" style="margin-top:12px"><label>密钥</label><div class="ph">••••••••••••••••••</div></div>
+        <div class="row" style="margin-top:18px"><button class="btn">保存到本次会话</button><button class="btn ghost">测试连接</button></div>
+        <p class="tiny">保存成功不等于连得上：401 认证、402 余额、404 接口、429 限流分别提示</p>
+      </div>
+      <div>
+        <div class="card">
+          <h4>运行状态</h4>
+          <dl class="meta">
+            <dt>服务</dt><dd>本机 127.0.0.1:8767</dd>
+            <dt>数据库</dt><dd class="mono">data/tasks.sqlite3</dd>
+            <dt>模式</dt><dd>规则演示 / 模型</dd>
+            <dt>MCP</dt><dd>stdio，工具与 Web 共用</dd>
+          </dl>
+        </div>
+        <div class="card" style="margin-top:18px">
+          <h4>没做的部分</h4>
+          <p class="lede" style="margin:0">没有多用户与登录，没有公网部署，没有提醒推送。当前定位是本机单用户工具。</p>
+        </div>
+      </div>
+    </div>
+    <div class="anno-tip">设置页强调边界：单用户、本机、无公网。</div>
+  </div>
+  <div class="anno" style="left:288px;top:250px;width:1000px;height:420px"><span>⑩ 配置与边界写在一起，避免误用</span></div>
+</section>
+
+</div>
+
+<script>
+const screens = [...document.querySelectorAll('.screen')];
+const navBtns = [...document.querySelectorAll('[data-go]')];
+function go(id){
+  screens.forEach(s => s.classList.toggle('on', s.id === id));
+  document.querySelectorAll('.screens button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+navBtns.forEach(b => b.addEventListener('click', e => { e.preventDefault(); go(b.dataset.go); }));
+const annoBtn = document.getElementById('annoBtn');
+let showAnno = true;
+annoBtn.addEventListener('click', () => {
+  showAnno = !showAnno;
+  screens.forEach(s => s.classList.toggle('hide-anno', !showAnno));
+  annoBtn.textContent = showAnno ? '隐藏标注' : '显示标注';
+});
+</script>
+</body>
+</html>

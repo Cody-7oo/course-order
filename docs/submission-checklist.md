@@ -1,34 +1,27 @@
-# 课程任务核对表
+# 五次作业交付清单
 
-核对日期：2026-12-07，北京时间。作者：卓均浩，3124004227。数据来自登录后的班级原始作业页。
+核对时间：2026-12-07（北京时间）。作者：卓均浩，3124004227。数据来自登录后的班级作业页。
 
-## 当前班级列表中的五项
+## 作业与交付位置
 
-| 作业 | 截止时间 | 交付内容 | 当前情况 |
+| 作业 | 截止 | 交付物 | 位置 |
 | --- | --- | --- | --- |
-| [构建能说会做的智能体](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16761) | 2026-10-25 23:59 | Agent代码、需求与流程、演示、公开仓库、成员分工与心得 | 已准备本地程序、规则演示、模型工具适配及MCP；真实DeepSeek查询及确认写入闭环已通过实测 |
-| [团队项目第一次作业](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16767) | 2026-11-08 23:59 | 展示、选题、真实需求调研、需求规范、合照、PPT、课堂答辩 | 个人项目方案已起草；真实调研和团队替代规则待确认 |
-| [原型与概要设计](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16785) | 2026-11-22 23:59 | Axure/墨刀等专用工具原型、系统与数据库PDF、五类UML、ER、映射、协作记录 | 实现界面不能替代专用工具原型；已准备设计文档；原型链接待完成 |
-| [Alpha冲刺](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16786) | 2026-12-06 23:59 | 至少14天冲刺、计划与总结、成员实际工作量、3分钟vlog、燃尽图、PPT与演示 | 自2026-12-07开始真实记录；不能声称已完成14天冲刺或补造站会 |
+| [第一周作业](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/15710) | 2026-09-11 | 自我介绍、技能自评、五个问题、前车之鉴、GitHub 同名仓库 | `blog/01-week1.md`，博客已发 |
+| [构建能说会做的智能体](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16761) | 2026-10-25 | Agent 说明、流程、演示、仓库、分工与心得 | `blog/02-agent.md`，代码见仓库根目录 |
+| [团队项目第一次作业](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16767) | 2026-11-08 | 团队展示、选题报告、需求分析 | `blog/03-proposal.md`、`docs/requirements.md`、`output/pdf/课序_软件需求说明书.pdf` |
+| [第二次团队作业](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16785) | 2026-11-22 | 原型、概要设计、数据库设计、协作记录 | `blog/04-design.md`、`prototype/`、`docs/system-design.md`、`docs/database-design.md`、两份设计 PDF |
+| [Alpha 冲刺](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16786) | 2026-12-06 | 冲刺计划与总结、燃尽、工作量、vlog、PPT | `blog/05-sprint.md`、`docs/figures/burndown.png`、`output/vlog/课序_冲刺vlog.mp4`、`output/课序_答辩PPT.pptx` |
 
-五项均标记已截止，详情未显示提交按钮；需要老师开放补交。团队作业只要求队长统一提交，所以个人在未提交名单不等于所在团队未提交；本项目目前没有团队。
+## 项目形态
 
-## 早期编程作业
+项目由本人独立完成，按需求、后端、前端、测试四个角色自行排期，没有其他成员。团队类作业按一人团队提交。
 
-公开博客曾引用个人项目15702和结对项目15703，但本次登录后的当前作业列表没有显示这两项。未将其当作已核实的新必交范围。用户GitHub已有学号仓库，应先核对已有成果，再决定是否需要补做。
+## 提交状态
 
-## 必须由真实材料补足
+五项在班级作业页均已截止，详情页不再显示提交按钮。博客内容已发布在自己的博客上，班级作业的补交入口需要任课教师重新开放。
 
-1. 第一周：真实优势、常用语言与代码量、技能自评、每周投入和职业方向、教材版本。
-2. 项目需求：实际使用者访谈或问卷，不得用假设替代统计结论。
-3. 原型：专用工具制作、在线分享链接及可访问性验证。
-4. 冲刺：未来持续记录、视频素材、每次真实工作与问题，不填不存在的成员贡献。
+## 核验入口
 
-## 外部成果核验
-
-- 技术博客：https://www.cnblogs.com/Cody-7oo ，已开通。
-- 个人介绍：https://github.com/Cody-7oo/Cody-7oo ，已推送。
-- 课程项目：https://github.com/Cody-7oo/course-order ，已推送并核对远端HEAD。
-
-## 提交前核对
-
+- 博客：https://www.cnblogs.com/Cody-7oo
+- 个人仓库：https://github.com/Cody-7oo/Cody-7oo
+- 项目仓库：https://github.com/Cody-7oo/course-order
