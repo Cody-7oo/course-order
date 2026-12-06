@@ -21,8 +21,13 @@ def model_call(messages):
     base=os.environ['LLM_BASE_URL'].rstrip('/')
     if not base.startswith('https://') and not base.startswith(('http://127.0.0.1:','http://localhost:')):
         raise ValueError('模型地址必须使用 HTTPS，或本机 HTTP')
-    req=Request(base+'/chat/completions',data=json.dumps({'model':os.environ['LLM_MODEL'],
-        'messages':messages,'tools':TOOLS,'tool_choice':'auto','temperature':0.3},ensure_ascii=False).encode(),
+    payload={'model':os.environ['LLM_MODEL'],
+        'messages':messages,'tools':TOOLS,'tool_choice':'auto','temperature':0.3}
+    # Keep this lightweight tool loop non-thinking for DeepSeek. Other providers
+    # do not receive a provider-specific field.
+    if base=='https://api.deepseek.com' or base.startswith('https://api.deepseek.com/'):
+        payload['thinking']={'type':'disabled'}
+    req=Request(base+'/chat/completions',data=json.dumps(payload,ensure_ascii=False).encode(),
         headers={'Content-Type':'application/json','Authorization':'Bearer '+os.environ['LLM_API_KEY']})
     with urlopen(req,timeout=30) as response:
         data=response.read(2_000_001)

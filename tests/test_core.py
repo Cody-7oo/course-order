@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from core import Store,now
-from agent import chat
+from agent import chat,model_call
 
 class StoreTests(unittest.TestCase):
     def setUp(self):
@@ -69,5 +69,19 @@ class StoreTests(unittest.TestCase):
         r=chat(self.store,'你好');self.assertIn('暂时不可用',r['reply']);self.assertNotIn('LLM_API_KEY',r['reply'])
     def test_overdue_excludes_done(self):
         i=self.add(due='2000-01-01');self.assertEqual(self.store.overview()['overdue'],1);self.store.confirm(self.store.propose('complete',{'task_id':i})['token']);self.assertEqual(self.store.overview()['overdue'],0)
+    @patch.dict('os.environ',{'LLM_API_KEY':'fake-test-key','LLM_BASE_URL':'https://api.deepseek.com','LLM_MODEL':'deepseek-flash'},clear=True)
+    @patch('agent.urlopen')
+    def test_deepseek_non_thinking_payload(self,mock):
+        mock.return_value.__enter__.return_value.read.return_value=b'{"choices":[{"message":{"role":"assistant","content":"ok"}}]}'
+        self.assertEqual(model_call([{'role':'user','content':'hello'}])['content'],'ok')
+        req=mock.call_args.args[0]
+        self.assertEqual(req.full_url,'https://api.deepseek.com/chat/completions')
+        self.assertEqual(json.loads(req.data)['thinking'],{'type':'disabled'})
+    @patch.dict('os.environ',{'LLM_API_KEY':'fake-test-key','LLM_BASE_URL':'https://example.invalid/v1','LLM_MODEL':'test'},clear=True)
+    @patch('agent.urlopen')
+    def test_other_provider_has_no_deepseek_fields(self,mock):
+        mock.return_value.__enter__.return_value.read.return_value=b'{"choices":[{"message":{"role":"assistant","content":"ok"}}]}'
+        model_call([{'role':'user','content':'hello'}])
+        self.assertNotIn('thinking',json.loads(mock.call_args.args[0].data))
 
 if __name__=='__main__':unittest.main()
