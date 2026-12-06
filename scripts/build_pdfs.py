@@ -6,7 +6,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.cidfonts import UnicodeCIDFont
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Table,TableStyle,KeepTogether
+from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Table,TableStyle,KeepTogether,LongTable
 from reportlab.graphics.shapes import Drawing,Rect,String,Line,Polygon,Ellipse
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -70,7 +70,12 @@ def build(source,out):
             i+=1
             if source.stem=='system-design':
                 kinds=['architecture','usecase','activity','class','sequence'];kind=kinds[min(fences,len(kinds)-1)];fences+=1
-                story.append(KeepTogether([diagram(kind),Spacer(1,9)]))
+                preceding=[]
+                if story and isinstance(story[-1],Paragraph):
+                    preceding.insert(0,story.pop())
+                    if story and isinstance(story[-1],Paragraph) and story[-1].style.name=='h':
+                        preceding.insert(0,story.pop())
+                story.append(KeepTogether(preceding+[diagram(kind),Spacer(1,9)]))
             elif source.stem=='database-design':
                 # ER field listing remains readable and is paired with a relationship figure.
                 story.append(Paragraph('逻辑关系：一项任务可对应多条操作日志；确认单与消息独立存储。',styles['body']))
@@ -85,7 +90,8 @@ def build(source,out):
             while i<len(lines) and lines[i].strip().startswith('|'):rows.append(lines[i].strip());i+=1
             rows=[r for r in rows if not re.fullmatch(r'[|\s:\-]+',r)]
             values=[[Paragraph(txt(v.strip()),styles['small']) for v in r.strip('|').split('|')] for r in rows]
-            cols=max(map(len,values));table=Table(values,colWidths=[470/cols]*cols,repeatRows=1,hAlign='LEFT')
+            cols=max(map(len,values));table=LongTable(values,colWidths=[470/cols]*cols,repeatRows=1,hAlign='LEFT',splitByRow=1)
+            if story and isinstance(story[-1],Paragraph):story[-1].keepWithNext=False
             table.setStyle(TableStyle([('GRID',(0,0),(-1,-1),.4,colors.HexColor('#cbd3c4')),('BACKGROUND',(0,0),(-1,0),colors.HexColor('#e6eddb')),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),7)]));story.extend([table,Spacer(1,10)]);continue
         if line.startswith('# '):story.append(Paragraph(txt(line[2:]),styles['title']))
         elif line.startswith('## '):

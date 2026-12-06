@@ -55,6 +55,6 @@ python app.py
 
 没有真实模型在线测试，没有多用户登录，没有分钟级提醒，没有公网服务。界面可在本机操作，不能把本机地址当作教师可直接访问的线上链接。项目没有完成课程要求的全部团队与上线条件，后续按实际验证情况更新。
 
-GitHub：[Cody-7oo](https://github.com/Cody-7oo)。项目仓库链接会在上传后补入。
+GitHub项目仓库：[course-order](https://github.com/Cody-7oo/course-order)。
 
 参考：[MCP官方Python SDK](https://github.com/modelcontextprotocol/python-sdk)。本项目使用安装环境中已验证的1.27.2版接口。

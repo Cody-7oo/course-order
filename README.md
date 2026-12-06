@@ -52,3 +52,13 @@ python scripts/check_http.py
 - `blog/`：各次作业稿及缺失素材说明。
 - `docs/submission-checklist.md`：课程要求和当前完成情况。
 
+公开仓库：https://github.com/Cody-7oo/course-order
+
+
+### 设计文档
+
+- [软件需求说明书](output/pdf/课序_软件需求说明书.pdf)
+- [系统设计说明书](output/pdf/课序_系统设计说明书.pdf)
+- [数据库设计说明书](output/pdf/课序_数据库设计说明书.pdf)
+- [答辩提纲](docs/defense-outline.md)
+
