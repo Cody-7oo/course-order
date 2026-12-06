@@ -179,9 +179,9 @@ A 和 B 我不评价，D 我试过，结果是及格了但什么都没留下。�
 - GitHub 个人仓库：[github.com/Cody-7oo/Cody-7oo](https://github.com/Cody-7oo/Cody-7oo)，README 里放了自我介绍和几个项目的索引。
 - 课程项目仓库：[github.com/Cody-7oo/course-order](https://github.com/Cody-7oo/course-order)。
 
-图 1：博客后台把默认编辑器设为 Markdown
+图 1：博客后台用 Markdown 编辑器写这篇随笔（右上角显示编辑器为 Markdown）
 
-![Markdown 编辑器设置](https://raw.githubusercontent.com/Cody-7oo/course-order/main/docs/figures/setup-markdown.png)
+![Markdown 编辑器](https://raw.githubusercontent.com/Cody-7oo/course-order/main/docs/figures/editor-markdown.png)
 
 图 2：GitHub 同名仓库的 README
 
