@@ -2,6 +2,7 @@ test_blank_and_long_title_rejected (test_core.StoreTests.test_blank_and_long_tit
 test_clear_due (test_core.StoreTests.test_clear_due) ... ok
 test_complete (test_core.StoreTests.test_complete) ... ok
 test_confirm_writes_and_audits (test_core.StoreTests.test_confirm_writes_and_audits) ... ok
+test_deepseek_non_thinking_payload (test_core.StoreTests.test_deepseek_non_thinking_payload) ... ok
 test_expired_token (test_core.StoreTests.test_expired_token) ... ok
 test_filter (test_core.StoreTests.test_filter) ... ok
 test_history_limit (test_core.StoreTests.test_history_limit) ... ok
@@ -11,6 +12,7 @@ test_markdown_escape (test_core.StoreTests.test_markdown_escape) ... ok
 test_missing_task_rejected (test_core.StoreTests.test_missing_task_rejected) ... ok
 test_model_error_does_not_leak (test_core.StoreTests.test_model_error_does_not_leak) ... ok
 test_model_tool_confirmation (test_core.StoreTests.test_model_tool_confirmation) ... ok
+test_other_provider_has_no_deepseek_fields (test_core.StoreTests.test_other_provider_has_no_deepseek_fields) ... ok
 test_overdue_excludes_done (test_core.StoreTests.test_overdue_excludes_done) ... ok
 test_persistence (test_core.StoreTests.test_persistence) ... ok
 test_proposal_does_not_write_task (test_core.StoreTests.test_proposal_does_not_write_task) ... ok
@@ -22,11 +24,11 @@ test_sql_input_is_data (test_core.StoreTests.test_sql_input_is_data) ... ok
 test_token_cannot_replay (test_core.StoreTests.test_token_cannot_replay) ... ok
 
 ----------------------------------------------------------------------
-Ran 22 tests in 0.296s
+Ran 24 tests in 0.322s
 
 OK
 PASS: HTTP health, static page, CSP, CSRF, cross-origin rejection, propose/confirm, persistence, export, replay rejection
-[12/07/26 02:11:03] INFO     Processing request of type           server.py:727
+[12/07/26 02:28:47] INFO     Processing request of type           server.py:727
                              ListToolsRequest
                     INFO     Processing request of type           server.py:727
                              CallToolRequest
