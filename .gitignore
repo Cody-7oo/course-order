@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+data/
+*.sqlite3*
+.coverage
+htmlcov/
+*.log
+test-results.tmp
+output/review/

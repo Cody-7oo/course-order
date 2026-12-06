@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>课序 · 校园作业管家</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <aside class="rail">
+      <a class="brand" href="/" aria-label="课序首页"
+        >课<span>序</span><small>COURSE / ORDER</small></a
+      >
+      <div class="rail-line"></div>
+      <p class="nav-current">01　任务工作台</p>
+      <button class="rail-button" id="audit-button">02　操作记录</button
+      ><a class="rail-button" href="/api/export" download="课序任务清单.md"
+        >03　导出清单 ↗</a
+      >
+      <div class="rail-bottom">
+        <span class="dot"></span>本机私有工作区
+        <p>卓均浩 · 软件工程实践</p>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <span class="eyebrow">LESS NOISE. MORE FOCUS.</span>
+          <h1>把事情，一件件做好。</h1>
+          <p class="subtitle">收好零散的作业，留出专心学习的时间。</p>
+        </div>
+        <time id="today"></time>
+      </header>
+      <section class="metrics" aria-label="任务统计">
+        <div><span>待完成</span><strong id="todo-count">0</strong></div>
+        <div><span>今天截止</span><strong id="today-count">0</strong></div>
+        <div><span>已逾期</span><strong id="overdue-count">0</strong></div>
+        <div><span>已完成</span><strong id="done-count">0</strong></div>
+      </section>
+      <div class="workspace">
+        <section class="tasks-panel">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">YOUR TASKS</span>
+              <h2>近期安排</h2>
+            </div>
+            <button id="add-button" class="primary">＋ 新增作业</button>
+          </div>
+          <div class="filters">
+            <div role="group" aria-label="筛选任务">
+              <button data-filter="todo" class="selected" aria-pressed="true">
+                待完成</button
+              ><button data-filter="all" aria-pressed="false">全部</button
+              ><button data-filter="done" aria-pressed="false">已完成</button>
+            </div>
+            <input
+              id="search"
+              type="search"
+              aria-label="搜索标题或课程"
+              placeholder="搜索标题或课程"
+            />
+          </div>
+          <div id="task-list" aria-live="polite"></div>
+        </section>
+        <section class="assistant-panel" aria-label="作业助手">
+          <div class="assistant-title">
+            <span class="assistant-icon">序</span>
+            <div>
+              <h2>和课序聊聊</h2>
+              <span id="mode">正在连接…</span>
+            </div>
+          </div>
+          <div class="chat-history" id="chat-history" aria-live="polite">
+            <div class="message assistant">
+              可以让我查看待办，或帮你整理一项新作业。涉及修改时，我会先给你确认单。
+            </div>
+          </div>
+          <div id="proposals"></div>
+          <form id="chat-form">
+            <label class="sr-only" for="chat-input">发送消息</label
+            ><textarea
+              id="chat-input"
+              maxlength="5000"
+              placeholder="例如：查看作业"
+              rows="2"
+              required
+            ></textarea>
+            <div class="chat-footer">
+              <span>核对后确认，修改才会保存</span
+              ><button id="send-button" class="primary" type="submit">
+                发送 ↗
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <footer>
+        <span>课序 / 个人课程实践</span
+        ><span>数据保存在本机 · 日期按北京时间</span>
+      </footer>
+    </main>
+    <dialog id="task-dialog">
+      <form id="task-form">
+        <div class="section-heading">
+          <h2>记录一项作业</h2>
+          <button
+            class="icon-button"
+            id="close-form"
+            type="button"
+            aria-label="关闭"
+          >
+            ×
+          </button>
+        </div>
+        <label
+          >作业标题<input
+            name="title"
+            required
+            maxlength="200"
+            placeholder="例如：软件工程实验报告" /></label
+        ><label
+          >所属课程<input
+            name="course"
+            maxlength="100"
+            placeholder="例如：软件工程" /></label
+        ><label>截止日期<input name="due" type="date" /></label
+        ><label
+          >补充说明<textarea
+            name="notes"
+            maxlength="3000"
+            placeholder="要求、材料或提交方式"
+          ></textarea>
+        </label>
+        <p class="hint">下一步先核对内容，确认后才会写入清单。</p>
+        <button class="primary" type="submit">生成确认单 →</button>
+      </form>
+    </dialog>
+    <dialog id="audit-dialog">
+      <div class="section-heading">
+        <h2>最近操作记录</h2>
+        <button class="icon-button" id="close-audit" aria-label="关闭操作记录">
+          ×
+        </button>
+      </div>
+      <div id="audit-list"></div>
+    </dialog>
+    <div role="status" id="toast" hidden></div>
+  </body>
+</html>
