@@ -181,10 +181,10 @@ A 和 B 我不评价，D 我试过，结果是及格了但什么都没留下。�
 
 图 1：博客后台用 Markdown 编辑器写这篇随笔（右上角显示编辑器为 Markdown）
 
-![Markdown 编辑器](https://raw.githubusercontent.com/Cody-7oo/course-order/main/docs/figures/editor-markdown.png)
+![Markdown 编辑器](https://img2024.cnblogs.com/blog/3850584/202612/3850584-20261207043946939-1180262610.png)
 
 图 2：GitHub 同名仓库的 README
 
-![GitHub 个人仓库](https://raw.githubusercontent.com/Cody-7oo/course-order/main/docs/figures/github-profile-repo.png)
+![GitHub 个人仓库](https://img2024.cnblogs.com/blog/3850584/202612/3850584-20261207043955139-749040524.png)
 
 以上。第一次写这么长的博客，排版如果有问题请助教指出来，我改。
