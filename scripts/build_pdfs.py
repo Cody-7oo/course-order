@@ -100,7 +100,7 @@ def build(source,out):
         else:story.append(Paragraph(txt(line.lstrip('> ')),styles['body']))
     def footer(c,doc):
         c.setFont(font,8);c.setFillColor(colors.HexColor('#788277'));c.drawString(62,34,'课序 · 卓均浩 3124004227 · 2026-12-07');c.drawRightString(535,34,str(doc.page))
-    doc=SimpleDocTemplate(str(out),pagesize=(595.28,841.89),rightMargin=62,leftMargin=62,topMargin=55,bottomMargin=55,title=source.stem,author='卓均浩（）')
+    doc=SimpleDocTemplate(str(out),pagesize=(595.28,841.89),rightMargin=62,leftMargin=62,topMargin=55,bottomMargin=55,title=source.stem,author='卓均浩')
     doc.build(story,onFirstPage=footer,onLaterPages=footer)
 
 for stem,name in [('requirements','课序_软件需求说明书'),('system-design','课序_系统设计说明书'),('database-design','课序_数据库设计说明书')]:
