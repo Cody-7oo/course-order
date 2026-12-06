@@ -6,7 +6,7 @@
 
 | 作业 | 截止时间 | 交付内容 | 当前情况 |
 | --- | --- | --- | --- |
-| [构建能说会做的智能体](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16761) | 2026-10-25 23:59 | Agent代码、需求与流程、演示、公开仓库、成员分工与心得 | 已准备本地程序、规则演示、模型工具适配及MCP；外部模型实测待配置 |
+| [构建能说会做的智能体](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16761) | 2026-10-25 23:59 | Agent代码、需求与流程、演示、公开仓库、成员分工与心得 | 已准备本地程序、规则演示、模型工具适配及MCP；真实DeepSeek查询及确认写入闭环已通过实测 |
 | [团队项目第一次作业](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16767) | 2026-11-08 23:59 | 展示、选题、真实需求调研、需求规范、合照、PPT、课堂答辩 | 个人项目方案已起草；真实调研和团队替代规则待确认 |
 | [原型与概要设计](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16785) | 2026-11-22 23:59 | Axure/墨刀等专用工具原型、系统与数据库PDF、五类UML、ER、映射、协作记录 | 实现界面不能替代专用工具原型；已准备设计文档；原型链接待完成 |
 | [Alpha冲刺](https://edu.cnblogs.com/campus/gdgy/Class78-Grade2024-CS/homework/16786) | 2026-12-06 23:59 | 至少14天冲刺、计划与总结、成员实际工作量、3分钟vlog、燃尽图、PPT与演示 | 自2026-12-07开始真实记录；不能声称已完成14天冲刺或补造站会 |

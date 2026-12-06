@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-07T02:37:11.259566+08:00",
+  "provider": "DeepSeek",
+  "checks": [
+    {
+      "case": "真实模型查询工具",
+      "passed": true
+    },
+    {
+      "passed": true,
+      "task_id": 2
+    },
+    {
+      "passed": true,
+      "task_id": 2
+    }
+  ]
+}
